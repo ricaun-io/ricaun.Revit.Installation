@@ -66,12 +66,7 @@ namespace ricaun.Revit.Installation
         {
             var revitExe = Path.Combine(revitInstallation.InstallLocation, ExecuteName);
             string journalPath = CreateJournalFile(workingDirectory);
-            if (revitInstallation.Version >= 2025)
-            {
-                var addInsSettings = Path.Combine(workingDirectory, "AddInsSettings.json");
-                if (File.Exists(addInsSettings)) File.Delete(addInsSettings);
-                AdminSettings.Save(workingDirectory);
-            }
+            CreateAdminSettings(workingDirectory, revitInstallation);
 
             ProcessStartInfo processStartInfo = new ProcessStartInfo()
             {
@@ -157,6 +152,17 @@ namespace ricaun.Revit.Installation
             string journalPath = Path.Combine(workingDirectory, JOURNAL_FILE);
             File.WriteAllText(journalPath, $"'C {DateTime.Now.ToString("dd-MMM-yyyy HH:mm:ss.fff")}; \r\nDim Jrn\r\nSet Jrn = CrsJournalScript");
             return journalPath;
+        }
+
+        private static void CreateAdminSettings(string workingDirectory, RevitInstallation revitInstallation)
+        {
+            const int RevitSupportAdminSettings = 2025;
+            if (revitInstallation.Version >= RevitSupportAdminSettings)
+            {
+                var addInsSettings = Path.Combine(workingDirectory, "AddInsSettings.json");
+                if (File.Exists(addInsSettings)) File.Delete(addInsSettings);
+                AdminSettings.Save(workingDirectory);
+            }
         }
         #endregion
     }
