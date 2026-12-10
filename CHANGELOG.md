@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] / 2026-12-10
+### Features
+- Support `StartWithJournal` in `Revit 2025+` using `AdminSettings.json`.
+- Support `RunHidden` to recover window position and size in Revit section when `/runhidden` is used.
+
 ## [1.5.1] / 2026-02-11
 ### Updates
 - Change how `DeleteBundle` deletes the bundle folder, try to move/delete each folder inside and delete `PackageContents.xml`.
@@ -111,6 +116,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `ricaun.Revit.Installation.Tests`
 
 [vNext]: ../../compare/1.0.0...HEAD
+[1.6.0]: ../../compare/1.5.1...1.6.0
 [1.5.1]: ../../compare/1.5.0...1.5.1
 [1.5.0]: ../../compare/1.4.0...1.5.0
 [1.4.0]: ../../compare/1.3.2...1.4.0
