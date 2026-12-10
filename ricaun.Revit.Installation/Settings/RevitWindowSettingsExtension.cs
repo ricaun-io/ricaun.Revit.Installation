@@ -5,13 +5,15 @@ namespace ricaun.Revit.Installation.Settings;
 
 internal static class RevitWindowSettingsExtension
 {
+    private const string RunHiddenCommand = "/runhidden";
+
     public static Process ForceRevitWindowSettingsWhenRunHidden(this Process process, RevitInstallation revitInstallation)
     {
         if (process is null)
             return process;
 
         var hasRunHidden = process.StartInfo.Arguments
-            .IndexOf("/runhidden", StringComparison.OrdinalIgnoreCase) >= 0;
+            .IndexOf(RunHiddenCommand, StringComparison.OrdinalIgnoreCase) >= 0;
 
         if (!hasRunHidden)
             return process;
