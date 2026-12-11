@@ -10,7 +10,7 @@ namespace ricaun.Revit.Installation.Tests.Utils
         {
             var bundleFileName = $"{projectName}.bundle";
             var zipFileName = $"{bundleFileName}.zip";
-            var tempPath = Path.Combine(Path.GetTempPath(), "BundleCreatorUtils");
+            var tempPath = Path.Combine(Path.GetTempPath(), "BundleCreatorUtils", projectName);
 
             if (Directory.Exists(tempPath))
                 Directory.Delete(tempPath, true);

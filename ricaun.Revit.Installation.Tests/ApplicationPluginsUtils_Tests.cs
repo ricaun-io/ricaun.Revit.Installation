@@ -94,7 +94,7 @@ namespace ricaun.Revit.Installation.Tests
 
             var bundleName = Path.GetFileNameWithoutExtension(bundleUrl);
 
-            Console.WriteLine($"DownloadBundle: {bundleName}");
+            Console.WriteLine($"DownloadBundle: {bundleName} {File.Exists(bundleUrl)}");
 
             ApplicationPluginsUtils.DownloadBundle(applicationPluginsFolder, bundleUrl, (e) =>
             {
@@ -130,7 +130,7 @@ namespace ricaun.Revit.Installation.Tests
 
             var bundleName = Path.GetFileNameWithoutExtension(bundleUrl);
 
-            Console.WriteLine($"DownloadBundle: {bundleName}");
+            Console.WriteLine($"DownloadBundle: {bundleName} {File.Exists(bundleUrl)}");
 
             ApplicationPluginsUtils.DownloadBundle(applicationPluginsFolder, bundleUrl, (e) =>
             {
