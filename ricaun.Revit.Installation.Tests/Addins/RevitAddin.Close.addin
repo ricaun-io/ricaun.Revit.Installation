@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>RevitAddin.Close</Name>
+    <Assembly>RevitAddin.Close.dll</Assembly>
+    <AddInId>19d3d68d-aeed-22e1-8b4f-a4fef51297e8</AddInId>
+    <FullClassName>RevitAddin.Close.Revit.App</FullClassName>
+    <VendorId>ricaun</VendorId>
+    <VendorDescription>ricaun</VendorDescription>
+  </AddIn>
+</RevitAddIns>

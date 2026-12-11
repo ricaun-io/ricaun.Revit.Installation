@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 
 namespace ricaun.Revit.Installation.Tests
@@ -47,6 +48,7 @@ namespace ricaun.Revit.Installation.Tests
         }
 
         [Test]
+        [Explicit]
         public void InstalledRevit_Start_LastVersion()
         {
             var InstalledRevits = RevitInstallationUtils.InstalledRevit;
@@ -97,6 +99,53 @@ namespace ricaun.Revit.Installation.Tests
 
                     Thread.Sleep(5000);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Copies the RevitAddin.Close files to the specified destination directory.
+        /// </summary>
+        /// <param name="destinationDirectory">The directory to copy the addin files to.</param>
+        /// <remarks>
+        /// The RevitAddin.Close.Revit.Application registers the Idling event to close Revit in the next idle event.
+        /// </remarks>
+        private static void Copy_RevitAddin_Close(string destinationDirectory)
+        {
+            Directory.CreateDirectory(destinationDirectory);
+            var directory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            File.Copy(Path.Combine(directory, "Addins", "RevitAddin.Close.addin"), Path.Combine(destinationDirectory, "RevitAddin.Close.addin"), true);
+            File.Copy(Path.Combine(directory, "Addins", "RevitAddin.Close.dll"), Path.Combine(destinationDirectory, "RevitAddin.Close.dll"), true);
+        }
+
+        public static int[] GetRevitVersions()
+        {
+            return RevitInstallationUtils.InstalledRevit.Select(e => e.Version).ToArray();
+        }
+
+        [Test]
+        [Explicit]
+        [TestCaseSource(nameof(GetRevitVersions))]
+        //[Ignore("This test will start Revit")]
+        public void InstalledRevit_Test_StartWithJournal_Hidden(int version)
+        {
+            if (RevitInstallationUtils.InstalledRevit.TryGetRevitInstallation(version, out var revitInstallation) == false)
+            {
+                Assert.Ignore($"Revit {version} is not installed.");
+                return;
+            }
+
+            string workingDirectory = Path.Combine(Path.GetTempPath(), "_RevitInstallation_Test_", $"{version}");
+            Directory.CreateDirectory(workingDirectory);
+            Copy_RevitAddin_Close(workingDirectory);
+
+            var arguments = "/language ENU /runhidden /nosplash";
+            var process = revitInstallation.StartWithJournal(workingDirectory, arguments);
+            Console.WriteLine($"{revitInstallation}: StartWithJournal {workingDirectory} {arguments}");
+            process.WaitForExit(30000);
+            if (!process.HasExited)
+            {
+                process.Kill();
+                Assert.Fail($"{revitInstallation}: Kill Process, RevitAddin.Close.dll failed to close Revit.");
             }
         }
 
