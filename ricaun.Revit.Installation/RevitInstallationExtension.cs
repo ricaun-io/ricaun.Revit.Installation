@@ -35,6 +35,14 @@ namespace ricaun.Revit.Installation
         /// <param name="revitInstallation"></param>
         /// <param name="arguments"></param>
         /// <returns></returns>
+        /// <remarks>
+        /// var processStartInfo = new ProcessStartInfo
+        /// {
+        ///     FileName = revitExe,
+        ///     Arguments = arguments,
+        ///     UseShellExecute = true, // This ensures the process is not a child process
+        /// };
+        /// </remarks>
         public static Process Start(this RevitInstallation revitInstallation, string arguments = DefaultArguments)
         {
             var revitExe = Path.Combine(revitInstallation.InstallLocation, ExecuteName);
@@ -53,6 +61,41 @@ namespace ricaun.Revit.Installation
         }
 
         /// <summary>
+        /// Start RevitInstallation
+        /// </summary>
+        /// <param name="revitInstallation"></param>
+        /// <param name="processStartInfoAction"></param>
+        /// <param name="arguments"></param>
+        /// <returns></returns>
+        /// <remarks>
+        /// var processStartInfo = new ProcessStartInfo
+        /// {
+        ///     FileName = revitExe,
+        ///     Arguments = arguments,
+        ///     UseShellExecute = true, // This ensures the process is not a child process
+        /// };
+        /// </remarks>
+        public static Process Start(this RevitInstallation revitInstallation,
+            Action<ProcessStartInfo> processStartInfoAction,
+            string arguments = DefaultArguments)
+        {
+            var revitExe = Path.Combine(revitInstallation.InstallLocation, ExecuteName);
+            var processStartInfo = new ProcessStartInfo
+            {
+                FileName = revitExe,
+                Arguments = arguments,
+                UseShellExecute = true, // This ensures the process is not a child process
+            };
+            processStartInfoAction?.Invoke(processStartInfo);
+            var process = new Process();
+            process.StartInfo = processStartInfo;
+            process.ForceRevitWindowSettingsWhenRunHidden(revitInstallation);
+            process.Start();
+
+            return process;
+        }
+
+        /// <summary>
         /// Start RevitInstallation with Journal in <paramref name="workingDirectory"/>.
         /// Any .addin in the <paramref name="workingDirectory"/> gonna be loaded.
         /// </summary>
@@ -60,7 +103,42 @@ namespace ricaun.Revit.Installation
         /// <param name="workingDirectory"></param>
         /// <param name="arguments"></param>
         /// <returns></returns>
+        /// <remarks>
+        /// ProcessStartInfo processStartInfo = new ProcessStartInfo()
+        /// {
+        ///     FileName = revitExe,
+        ///     WorkingDirectory = workingDirectory,
+        ///     Arguments = journalPath + " " + arguments,
+        ///     UseShellExecute = true, // This ensures the process is not a child process
+        /// };
+        /// </remarks>
         public static Process StartWithJournal(this RevitInstallation revitInstallation,
+            string workingDirectory,
+            string arguments = DefaultArguments)
+        {
+            return revitInstallation.StartWithJournal(null, workingDirectory, arguments);
+        }
+
+        /// <summary>
+        /// Start RevitInstallation with Journal in <paramref name="workingDirectory"/>.
+        /// Any .addin in the <paramref name="workingDirectory"/> gonna be loaded.
+        /// </summary>
+        /// <param name="revitInstallation"></param>
+        /// <param name="processStartInfoAction"></param>
+        /// <param name="workingDirectory"></param>
+        /// <param name="arguments"></param>
+        /// <returns></returns>
+        /// <remarks>
+        /// ProcessStartInfo processStartInfo = new ProcessStartInfo()
+        /// {
+        ///     FileName = revitExe,
+        ///     WorkingDirectory = workingDirectory,
+        ///     Arguments = journalPath + " " + arguments,
+        ///     UseShellExecute = true, // This ensures the process is not a child process
+        /// };
+        /// </remarks>
+        public static Process StartWithJournal(this RevitInstallation revitInstallation,
+            Action<ProcessStartInfo> processStartInfoAction,
             string workingDirectory,
             string arguments = DefaultArguments)
         {
@@ -73,8 +151,9 @@ namespace ricaun.Revit.Installation
                 FileName = revitExe,
                 WorkingDirectory = workingDirectory,
                 Arguments = journalPath + " " + arguments,
-                UseShellExecute = false
+                UseShellExecute = true, // This ensures the process is not a child process
             };
+            processStartInfoAction?.Invoke(processStartInfo);
             var process = new Process();
             process.StartInfo = processStartInfo;
             process.ForceRevitWindowSettingsWhenRunHidden(revitInstallation);
