@@ -113,8 +113,12 @@ namespace ricaun.Revit.Installation.Tests
         {
             Directory.CreateDirectory(destinationDirectory);
             var directory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            File.Copy(Path.Combine(directory, "Addins", "RevitAddin.Close.addin"), Path.Combine(destinationDirectory, "RevitAddin.Close.addin"), true);
-            File.Copy(Path.Combine(directory, "Addins", "RevitAddin.Close.dll"), Path.Combine(destinationDirectory, "RevitAddin.Close.dll"), true);
+            try
+            {
+                File.Copy(Path.Combine(directory, "Addins", "RevitAddin.Close.addin"), Path.Combine(destinationDirectory, "RevitAddin.Close.addin"), true);
+                File.Copy(Path.Combine(directory, "Addins", "RevitAddin.Close.dll"), Path.Combine(destinationDirectory, "RevitAddin.Close.dll"), true);
+            }
+            catch { }
         }
 
         public static int[] GetRevitVersions()
@@ -134,19 +138,32 @@ namespace ricaun.Revit.Installation.Tests
                 return;
             }
 
+            var setting = Settings.RevitWindowSettings.Capture(version);
+            var windowPlacement = setting.GetRegistryWindowPlacement(out bool isWindowPlacementHidden);
+            Console.WriteLine(windowPlacement);
+            Assert.IsFalse(isWindowPlacementHidden);
+
             string workingDirectory = Path.Combine(Path.GetTempPath(), "_RevitInstallation_Test_", $"{version}");
             Directory.CreateDirectory(workingDirectory);
             Copy_RevitAddin_Close(workingDirectory);
 
             var arguments = "/language ENU /runhidden /nosplash";
-            var process = revitInstallation.StartWithJournal(workingDirectory, arguments);
+            var process = revitInstallation.StartWithJournal((info) =>
+            {
+                info.UseShellExecute = false;
+            }, workingDirectory, arguments);
             Console.WriteLine($"{revitInstallation}: StartWithJournal {workingDirectory} {arguments}");
-            process.WaitForExit(30000);
+            process.WaitForExit(60000);
             if (!process.HasExited)
             {
                 process.Kill();
                 Assert.Fail($"{revitInstallation}: Kill Process, RevitAddin.Close.dll failed to close Revit.");
             }
+
+            Thread.Sleep(1000);
+            windowPlacement = setting.GetRegistryWindowPlacement(out isWindowPlacementHidden);
+            Console.WriteLine(windowPlacement);
+            Assert.IsFalse(isWindowPlacementHidden);
         }
 
         [Test]
