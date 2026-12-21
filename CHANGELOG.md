@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Updates
 - Create `RevitWindowRestore` to monitor host process and restore windows position.
 - Update Build to copy `RevitWindowRestore` to `ricaun.Revit.Installation`
+- Update `ricaun.Revit.Installation` to use `RevitWindowRestore`
 
 ## [1.6.1] / 2026-12-17
 ### Features
