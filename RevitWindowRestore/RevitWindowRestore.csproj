@@ -1,0 +1,52 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <AssemblyTitle>Revit Window Restore</AssemblyTitle>
+    <Description>Restores Autodesk Revit window settings.</Description>
+  </PropertyGroup>
+  
+  <PropertyGroup>
+    <Company>ricaun</Company>
+    <Authors>Luiz Henrique Cassettari</Authors>
+    <CopyrightYears>$([System.DateTime]::Now.ToString('yyyy'))</CopyrightYears>
+    <Copyright>Copyright (c) $(Company) $(CopyrightYears)</Copyright>
+  </PropertyGroup>
+
+  <!-- Release -->
+  <PropertyGroup Condition="!$(Configuration.Contains('Debug'))">
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants></DefineConstants>
+    <NoWarn>$(NoWarn);MSB3052</NoWarn>
+    <DebugType>None</DebugType>
+  </PropertyGroup>
+
+  <!-- Debug -->
+  <PropertyGroup Condition="$(Configuration.Contains('Debug'))">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <DebugType>Full</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ricaun.Revit.Installation\Settings\OperatingSystemExtensions.cs"
+             Link="Settings\OperatingSystemExtensions.cs" />
+    <Compile Include="..\ricaun.Revit.Installation\Settings\RevitWindowSettings.cs"
+             Link="Settings\RevitWindowSettings.cs" />
+  </ItemGroup>
+
+  <Target Name="RemoveConfigFile" AfterTargets="Build">
+    <Delete Files="$(TargetDir)$(AssemblyName).exe.config" />
+  </Target>
+
+
+</Project>

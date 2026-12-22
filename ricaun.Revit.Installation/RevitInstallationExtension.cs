@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using ricaun.Revit.Installation.Settings;
+using ricaun.Revit.Installation.Settings.RevitWindowRestore;
 using ricaun.Revit.Installation.Utils;
 
 namespace ricaun.Revit.Installation
@@ -45,19 +46,7 @@ namespace ricaun.Revit.Installation
         /// </remarks>
         public static Process Start(this RevitInstallation revitInstallation, string arguments = DefaultArguments)
         {
-            var revitExe = Path.Combine(revitInstallation.InstallLocation, ExecuteName);
-            var processStartInfo = new ProcessStartInfo
-            {
-                FileName = revitExe,
-                Arguments = arguments,
-                UseShellExecute = true, // This ensures the process is not a child process
-            };
-            var process = new Process();
-            process.StartInfo = processStartInfo;
-            process.ForceRevitWindowSettingsWhenRunHidden(revitInstallation);
-            process.Start();
-
-            return process;
+            return revitInstallation.Start(null, arguments);
         }
 
         /// <summary>
@@ -89,9 +78,8 @@ namespace ricaun.Revit.Installation
             processStartInfoAction?.Invoke(processStartInfo);
             var process = new Process();
             process.StartInfo = processStartInfo;
-            process.ForceRevitWindowSettingsWhenRunHidden(revitInstallation);
             process.Start();
-
+            process.StartRevitWindowRestoreWhenRunHidden(revitInstallation);
             return process;
         }
 
@@ -156,13 +144,13 @@ namespace ricaun.Revit.Installation
             processStartInfoAction?.Invoke(processStartInfo);
             var process = new Process();
             process.StartInfo = processStartInfo;
-            process.ForceRevitWindowSettingsWhenRunHidden(revitInstallation);
             process.EnableRaisingEvents = true;
             process.Exited += (s, e) =>
             {
                 if (File.Exists(journalPath)) File.Delete(journalPath);
             };
             process.Start();
+            process.StartRevitWindowRestoreWhenRunHidden(revitInstallation);
             return process;
         }
 

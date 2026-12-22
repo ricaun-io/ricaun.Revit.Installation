@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] / 2027-12-21
+### Features
+- Support `RevitWindowRestore` application to restore Revit window position and size when `/runhidden` is used.
+### Updates
+- Create `RevitWindowRestore` to monitor host process and restore windows position.
+- Update Build to copy `RevitWindowRestore` to `ricaun.Revit.Installation`
+- Update `ricaun.Revit.Installation` to use `RevitWindowRestore`
+
 ## [1.6.1] / 2026-12-17
 ### Features
 - Support `ProcessStartInfoAction` in `RevitInstallationExtension`.
@@ -122,6 +130,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `ricaun.Revit.Installation.Tests`
 
 [vNext]: ../../compare/1.0.0...HEAD
+[1.7.0]: ../../compare/1.6.1...1.7.0
 [1.6.1]: ../../compare/1.6.0...1.6.1
 [1.6.0]: ../../compare/1.5.1...1.6.0
 [1.5.1]: ../../compare/1.5.0...1.5.1

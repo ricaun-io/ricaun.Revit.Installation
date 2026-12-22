@@ -27,6 +27,8 @@
         "Build",
         "Clean",
         "Compile",
+        "CompileBefore",
+        "CompileBeforeRelease",
         "GitPreRelease",
         "GitRelease",
         "Pack",
@@ -120,6 +122,9 @@
         "MainName": {
           "type": "string"
         },
+        "Name": {
+          "type": "string"
+        },
         "NuGetApiKey": {
           "type": "string",
           "default": "Secrets must be entered via 'nuke :secrets [profile]'"
@@ -138,10 +143,16 @@
             "type": "string"
           }
         },
+        "ReleaseCompile": {
+          "type": "boolean"
+        },
         "ReleaseFolder": {
           "type": "string"
         },
         "ReleaseNameVersion": {
+          "type": "boolean"
+        },
+        "SignCompile": {
           "type": "boolean"
         },
         "SignFile": {

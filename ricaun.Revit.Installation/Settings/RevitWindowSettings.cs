@@ -18,11 +18,10 @@ public sealed class RevitWindowSettings : IDisposable
     private const string IniSection = "Windows";
     private const string IniKey = "Maximized";
     private const string RegistryValue = "windowPlacement";
-    private const string WindowPlacementStartsWith = "30000,";
     private string _registryPath;
     private string _iniPath;
     private bool _hasWindowPlacement;
-    private object _windowPlacement;
+    private string _windowPlacement;
     private bool _hasMaximized;
     private string _maximized;
     private bool _restored;
@@ -80,6 +79,29 @@ public sealed class RevitWindowSettings : IDisposable
         RestoreMaximized();
     }
 
+    /// <summary>
+    /// IsWindowPlacementHidden
+    /// </summary>
+    /// <param name="placement"></param>
+    /// <returns></returns>
+    /// <remarks>
+    /// 30000,0,500,400 - DPI scaling 100%
+    /// 32767,0,1000,800 - DPI scaling 200% - 2 Monitors
+    /// </remarks>
+    private bool IsWindowPlacementHidden(string placement)
+    {
+        if (placement is null)
+            return false;
+
+        var values = placement.Split(',');
+        if (values.Length <= 2)
+            return false;
+
+        int.TryParse(values[0], out var left);
+        int.TryParse(values[1], out var top);
+        return left >= 30000 && top == 0;
+    }
+
     private void InitializeRecord(int year)
     {
         if (!OperatingSystem.IsWindows())
@@ -88,19 +110,37 @@ public sealed class RevitWindowSettings : IDisposable
         _registryPath = string.Format(RegistryPath, year);
         _iniPath = GetIniPath(year);
 
-        using (var key = Registry.CurrentUser.OpenSubKey(_registryPath))
+        _windowPlacement = GetRegistryWindowPlacement();
+        var isWindowPlacementHidden = IsWindowPlacementHidden(_windowPlacement);
+        _hasWindowPlacement = _windowPlacement is not null && !isWindowPlacementHidden;
+        if (isWindowPlacementHidden)
         {
-            _windowPlacement = key?.GetValue(
-                RegistryValue, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-
-            _hasWindowPlacement = _windowPlacement is string placement &&
-                !placement.StartsWith(WindowPlacementStartsWith, StringComparison.Ordinal);
+            RestoreWindowPlacement();
         }
 
         var value = ReadIniValue(_iniPath, IniSection, IniKey);
 
         _hasMaximized = value != null;
         _maximized = value;
+    }
+
+    internal string GetRegistryWindowPlacement(out bool isWindowPlacementHidden)
+    {
+        var windowPlacement = GetRegistryWindowPlacement();
+        isWindowPlacementHidden = IsWindowPlacementHidden(windowPlacement);
+        return windowPlacement;
+    }
+
+    internal string GetRegistryWindowPlacement()
+    {
+        if (!OperatingSystem.IsWindows())
+            return null;
+
+        using (var key = Registry.CurrentUser.OpenSubKey(_registryPath))
+        {
+            return key?.GetValue(
+                RegistryValue, null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string;
+        }
     }
 
     private void RestoreWindowPlacement()

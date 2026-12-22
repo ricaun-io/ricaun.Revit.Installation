@@ -95,4 +95,8 @@
     <PackageReference Include="Microsoft.Win32.Registry" Version="5.0.0" IncludeAssets="build; compile" PrivateAssets="All" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Settings\RevitWindowRestore\*.zip" />
+  </ItemGroup>
+
 </Project>

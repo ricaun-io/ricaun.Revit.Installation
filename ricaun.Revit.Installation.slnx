@@ -8,6 +8,7 @@
   <Project Path="Build/Build.csproj">
     <Build Project="false" />
   </Project>
+  <Project Path="RevitWindowRestore/RevitWindowRestore.csproj" Id="54d79ecf-4eb9-4a7a-925d-c926b2b4108f" />
   <Project Path="ricaun.Revit.Installation.Tests/ricaun.Revit.Installation.Tests.csproj" />
   <Project Path="ricaun.Revit.Installation/ricaun.Revit.Installation.csproj" />
 </Solution>
